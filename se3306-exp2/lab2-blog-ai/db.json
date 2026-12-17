@@ -1,0 +1,42 @@
+{
+  "posts": [
+    {
+      "id": "1",
+      "title": "我的第一篇博客",
+      "category": "技术",
+      "summary": "Query 三态",
+      "content": "……",
+      "publishedAt": "2026-09-01"
+    },
+    {
+      "id": "2",
+      "title": "乐观更新初体验",
+      "category": "随笔",
+      "summary": "先秒出、失败回滚",
+      "content": "……",
+      "publishedAt": "2026-09-03"
+    },
+    {
+      "title": "新远程文章",
+      "category": "随笔",
+      "summary": "测试乐观更新",
+      "content": "内容……",
+      "id": "EZUb1X5lBmc"
+    },
+    {
+      "title": "新远程文章",
+      "category": "随笔",
+      "summary": "测试乐观更新",
+      "content": "内容……",
+      "id": "NFRKNSbzgMs"
+    },
+    {
+      "title": "新远程文章",
+      "category": "随笔",
+      "summary": "测试乐观更新",
+      "content": "内容……",
+      "id": "5WzA8-pur1I"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
