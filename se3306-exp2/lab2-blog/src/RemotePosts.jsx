@@ -1,18 +1,15 @@
-// src/RemotePosts.jsx —— 三态渲染（数据来自本地 mock 后台）
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { mockRequest } from "./api/mock";
 
 export default function RemotePosts() {
-  // 查询获取文章列表
   const { data, isPending, isError, error } = useQuery({
     queryKey: ["posts"],
     queryFn: import.meta.env.PROD
       ? async () => {
-          // 生产环境：使用内存mock
           const res = await mockRequest("/posts");
           return res.data;
         }
       : async () => {
-          // 开发环境：访问本地 json‑server
           const res = await fetch("http://localhost:3000/posts?_limit=10");
           return res.json();
         },
@@ -20,11 +17,9 @@ export default function RemotePosts() {
 
   const qc = useQueryClient();
 
-  // 乐观更新（添加一条：先秒出、失败回滚）：
   const addPost = useMutation({
     mutationFn: import.meta.env.PROD
       ? async (post) => {
-          // 生产环境调用mock
           const ret = await mockRequest("/posts", {
             method: "POST",
             body: JSON.stringify(post),
@@ -32,7 +27,6 @@ export default function RemotePosts() {
           return ret.data;
         }
       : async (post) => {
-          // 开发环境调用json‑server
           const r = await fetch("http://localhost:3000/posts", {
             method: "POST",
             body: JSON.stringify(post),
@@ -41,33 +35,29 @@ export default function RemotePosts() {
           return r.json();
         },
 
-    onMutate: async (post) => {                       // ① 先取消旧查询、保存旧列表
+    onMutate: async (post) => {
       await qc.cancelQueries({ queryKey: ["posts"] });
       const prev = qc.getQueryData(["posts"]);
-      // 修复：增加临时id，兜底 old 为 undefined
       const tempPost = { ...post, id: "temp_" + Date.now() };
-      qc.setQueryData(["posts"], old => [tempPost, ...(old ?? [])]);  // ② 乐观插入（界面秒出）
+      qc.setQueryData(["posts"], (old) => [tempPost, ...(old ?? [])]);
       return { prev };
     },
-    onError: (_e, _t, ctx) => qc.setQueryData(["posts"], ctx.prev),  // ③ 失败回滚
-    onSettled: () => qc.invalidateQueries({ queryKey: ["posts"] }),   // ④ 重新拉取对齐
+    onError: (_e, _t, ctx) => qc.setQueryData(["posts"], ctx.prev),
+    onSettled: () => qc.invalidateQueries({ queryKey: ["posts"] }),
   });
 
-  // 按钮点击触发新增
   function handleClickAdd() {
     addPost.mutate({
       title: "测试新增文章",
       category: "技术",
       summary: "乐观更新测试",
-      content: "来自json‑server模拟后台",
-      publishedAt: "2026‑12‑18"
-    })
+      content: "内容测试",
+      publishedAt: "2026‑12‑18",
+    });
   }
 
-  // --------三态渲染--------
-  if (isPending) return <p>加载中…</p>;            // 三态之一：pending
-  if (isError)   return <p>出错了：{error.message}</p>;  // 三态之二：error
-  // 三态之三：success → 渲染 data
+  if (isPending) return <p>加载中…</p>;
+  if (isError) return <p>出错了：{error.message}</p>;
 
   return (
     <div>
