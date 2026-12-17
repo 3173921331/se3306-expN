@@ -1,0 +1,28 @@
+{
+  "posts": [
+    {
+      "id": "1",
+      "title": "我的第一篇博客",
+      "category": "技术",
+      "summary": "Query 三态",
+      "content": "……",
+      "publishedAt": "2026-09-01"
+    },
+    {
+      "id": "2",
+      "title": "乐观更新初体验",
+      "category": "随笔",
+      "summary": "先秒出、失败回滚",
+      "content": "……",
+      "publishedAt": "2026-09-03"
+    },
+    {
+      "title": "测试新增文章",
+      "category": "技术",
+      "summary": "乐观更新测试",
+      "content": "来自json‑server模拟后台",
+      "publishedAt": "2026‑12‑18",
+      "id": "1NQIDmK"
+    }
+  ]
+}

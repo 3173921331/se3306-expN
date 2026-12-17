@@ -3,7 +3,9 @@ import Header from "./Header";
 import PostForm from "./PostForm";
 import CategoryFilter from "./CategoryFilter";
 import PostList from "./PostList";
-import useLocalStorage from "./useLocalStorage"
+// import useLocalStorage from "./useLocalStorage";
+import usePostStore from "./usePostStore";
+import RemotePosts from "./RemotePosts"
 
 // 初始模拟数据
 const initialPosts = [
@@ -26,15 +28,10 @@ const initialPosts = [
 ];
 
 export default function App() {
-  const [posts, setPosts] = useLocalStorage("blog_posts", initialPosts);
   const [currentCategory, setCurrentCategory] = useState("全部");
 
-  function handleAddPost(newPostData) {
-    setPosts([newPostData, ...posts]);
-  }
-  function handleDeletePost(removeId) {
-    setPosts(prevPosts => prevPosts.filter(posts => posts.id !== removeId));
-  }
+  const posts = usePostStore(state => state.posts);
+
   function onChangeCategory(cat) {
     setCurrentCategory(cat);
   }
@@ -49,9 +46,10 @@ export default function App() {
         <p>文章总数：{totalCount}</p>
         <p>技术：{techCount}篇 | 随笔：{essayCount}篇</p>
       </div>
-      <PostForm onAddPost={handleAddPost} />
+      <PostForm />
       <CategoryFilter currentCategory={currentCategory} onChangeCategory={onChangeCategory}/>
-      <PostList posts={posts} onDeletePost={handleDeletePost} currentCategory={currentCategory}/>
+      <PostList posts={posts} currentCategory={currentCategory} />
+      <RemotePosts />
     </>
   )
 }

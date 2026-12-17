@@ -1,26 +1,21 @@
 // PostForm.jsx
-import { useState } from "react"
+import { useState } from "react";
+import usePostStore from "./usePostStore";
 
-export default function PostForm({onAddPost}) {
+export default function PostForm() {
     const [title, setTitle] = useState("");
     const [category, setCategory] = useState("");
     const [summary, setSummary] = useState("");
     const [content, setContent] = useState("");
 
+    const publish = usePostStore(state => state.publish);
+
     function handleSubmit(e) {
         e.preventDefault();
 
-        const newPost = {
-            title,
-            category,
-            summary,
-            content,
-            id: String(Date.now()),
-            publishedAt: new Date().toISOString().slice(0, 10),
-        };
+        const newPost = { title, category, summary, content };
         
-
-        onAddPost(newPost);
+        publish(newPost);
 
         setTitle("");
         setCategory("");

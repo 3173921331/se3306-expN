@@ -1,9 +1,11 @@
-import PostDetail from "./PostDetail"
 // PostItem.jsx
+import PostDetail from "./PostDetail";
+import usePostStore from "./usePostStore";
 
-export default function PostItem({ post, onDeletePost }) {
+export default function PostItem({ post }) {
+    const remove = usePostStore(state => state.remove);
     function handleDeleteClick() {
-        onDeletePost(post.id);
+        remove(post.id);
     }
     return (
         <div className="post‑item">

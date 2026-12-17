@@ -1,6 +1,6 @@
 import PostItem from "./PostItem";
 
-export default function PostList({ posts, onDeletePost, currentCategory }) {
+export default function PostList({ posts, currentCategory }) {
     let currentPosts;
     if (currentCategory === "全部") {
         currentPosts = posts;
@@ -14,7 +14,7 @@ export default function PostList({ posts, onDeletePost, currentCategory }) {
             {
                 currentPosts.length === 0 ? (<p>还没有文章，写下第一篇吧</p>) : (
                     currentPosts.map(currentPosts => {
-                        return <PostItem key={currentPosts.id} post={currentPosts} onDeletePost={onDeletePost}/>
+                        return <PostItem key={currentPosts.id} post={currentPosts}/>
                     })
                 )
             }
