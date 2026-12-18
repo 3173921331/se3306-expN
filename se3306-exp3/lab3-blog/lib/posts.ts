@@ -1,6 +1,10 @@
-// lib/posts.ts　内存实现，进阶换Prisma加SQLite
+// lib/posts.ts　内存 + JSON 文件持久化，进阶换Prisma加SQLite
 import type { Post, QueryOpts } from "./types";
 import { cacheLife, cacheTag } from "next/cache";
+import fs from "node:fs";
+import path from "node:path";
+
+const DATA_FILE = path.join(process.cwd(), "data", "posts.json");
  
 const globalForPosts = globalThis as unknown as { __lab3Posts?: Post[] };
 const seedPosts: Post[] = [
@@ -11,7 +15,31 @@ const seedPosts: Post[] = [
   { id: "1700000000005", slug: "campus-life", title: "校园生活随笔", content: "图书馆的座位比食堂的饭难抢。", category: "生活", publishedAt: "2026-09-15" , viewCount: 0, goodCount:0},
   { id: "1700000000006", slug: "study-plan", title: "这个学期的学习计划", content: "每周留两个晚上写代码。", category: "随笔", publishedAt: "2026-09-10", viewCount: 0, goodCount:0 },
 ];
-const posts: Post[] = globalForPosts.__lab3Posts ?? (globalForPosts.__lab3Posts = seedPosts);
+function normalizePost(p: Post): Post {
+  return {
+    ...p,
+    viewCount: Number.isFinite(p.viewCount) ? p.viewCount : 0,
+    goodCount: Number.isFinite(p.goodCount) ? p.goodCount : 0,
+  };
+}
+
+// 启动时优先从 data/posts.json 读取，重启 dev 后数据仍在
+function loadPosts(): Post[] {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
+    if (Array.isArray(parsed)) return parsed.map(normalizePost);
+  } catch {
+    // 文件不存在或解析失败时退回种子数据
+  }
+  return seedPosts.map((p) => ({ ...p }));
+}
+
+function savePosts() {
+  fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
+  fs.writeFileSync(DATA_FILE, JSON.stringify(posts, null, 2), "utf8");
+}
+
+const posts: Post[] = globalForPosts.__lab3Posts ?? (globalForPosts.__lab3Posts = loadPosts());
  
 export async function getPosts(category?: string) {
   "use cache";                // 这份数据构建期生成并缓存  
@@ -32,16 +60,23 @@ export async function getCategories() {
 export async function addPost(p: Omit<Post, "id" | "slug" | "publishedAt" | "viewCount" | "goodCount">) {
   const post: Post = { ...p, id: String(Date.now()), slug: "post-" + Date.now(), publishedAt: new Date().toISOString().slice(0, 10), viewCount: 0, goodCount: 0 };
   posts.unshift(post);
+  savePosts();
   return post;
 }
 export async function updatePost(slug: string, patch: Partial<Post>) {
   const i = posts.findIndex(p => p.slug === slug);
-  if (i >= 0) posts[i] = { ...posts[i], ...patch };
+  if (i >= 0) {
+    posts[i] = { ...posts[i], ...patch };
+    savePosts();
+  }
   return posts[i];
 }
 export async function deletePost(slug: string) {
   const i = posts.findIndex(p => p.slug === slug);
-  if (i >= 0) posts.splice(i, 1);
+  if (i >= 0) {
+    posts.splice(i, 1);
+    savePosts();
+  }
 }
 export async function getViewCount(slug: string): Promise<number> {
   const post = await getPost(slug);
@@ -53,7 +88,10 @@ export async function getGoodCount(slug: string): Promise<number> {
 }
 export async function incViewCount(slug: string) {
   const post = posts.find(p => p.slug === slug);
-  if(post) post.viewCount += 1;
+  if(post) {
+    post.viewCount += 1;
+    savePosts();
+  }
 }
 export async function incGoodCount(slug: string, isLike: boolean) {
   const post = posts.find(p => p.slug === slug);
@@ -66,5 +104,6 @@ export async function incGoodCount(slug: string, isLike: boolean) {
         post.goodCount -= 1;
       }
     }
+    savePosts();
   }
 }

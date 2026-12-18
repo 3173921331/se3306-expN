@@ -2,7 +2,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Query, useQuery } from "@tanstack/react-query";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
 import type { Post,QueryOpts } from "@/lib/types";
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20];
@@ -17,13 +18,41 @@ export default function RemotePosts({
   initialPosts: Post[];
   queryOpt: QueryOpts;
 }) {
-  const [category, setCategory] = useState("全部");
-  const [sort, setSort] = useState(queryOpt.sort);
-  const [isAsc, setIsAsc] = useState(queryOpt.isAsc);
-  const [inputValue, setInputValue] = useState(queryOpt.q ?? "");
-  const [q, setQ] = useState(queryOpt.q ?? "");
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  // 过滤/排序/分页条件全部从 URL 读取，刷新或分享链接时不丢
+  const category = searchParams.get("category") || "全部";
+  const rawSort = searchParams.get("sort");
+  const sort: NonNullable<QueryOpts["sort"]> =
+    rawSort === "publishedAt" || rawSort === "goodCount" || rawSort === "viewCount"
+      ? rawSort
+      : queryOpt.sort ?? "publishedAt";
+  const isAsc = searchParams.has("isAsc")
+    ? searchParams.get("isAsc") === "true"
+    : queryOpt.isAsc ?? false;
+  const q = searchParams.get("q") ?? queryOpt.q ?? "";
+  const pageParam = Number(searchParams.get("page"));
+  const page = Number.isInteger(pageParam) && pageParam >= 1 ? pageParam : 1;
+  const sizeParam = Number(searchParams.get("pageSize"));
+  const pageSize = PAGE_SIZE_OPTIONS.includes(sizeParam) ? sizeParam : DEFAULT_PAGE_SIZE;
+
+  const [inputValue, setInputValue] = useState(q);
+  useEffect(() => {
+    setInputValue(q);
+  }, [q]);
+
+  // 把条件写回 URL；值为 null 的参数会被删除
+  function updateQuery(patch: Record<string, string | null>) {
+    const next = new URLSearchParams(searchParams.toString());
+    for (const [key, value] of Object.entries(patch)) {
+      if (value === null || value === "") next.delete(key);
+      else next.set(key, value);
+    }
+    const qs = next.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }
 
   const { data, isPending, isError } = useQuery({
     queryKey: ["posts", category, sort, isAsc, q],
@@ -68,18 +97,13 @@ export default function RemotePosts({
     });
   }
 
-  // 分类、排序、搜索词或每页条数变化后回到第一页
-  useEffect(() => {
-    setPage(1);
-  }, [category, sort, isAsc, q, pageSize]);
-
   const totalPages = Math.max(1, Math.ceil(posts.length / pageSize));
   const safePage = Math.min(page, totalPages);
   const pagedPosts = posts.slice((safePage - 1) * pageSize, safePage * pageSize);
 
-  // 点击搜索
+  // 点击搜索（改 URL 并回到第一页）
   const handleSearch = () => {
-    setQ(inputValue);
+    updateQuery({ q: inputValue.trim() || null, page: null });
   };
   // 回车也触发搜索
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -108,7 +132,7 @@ export default function RemotePosts({
         {categories.map(c => (
           <button
             key={c}
-            onClick={() => setCategory(c)}
+            onClick={() => updateQuery({ category: c === "全部" ? null : c, page: null })}
             className={"border px-3 py-1 rounded cursor-pointer " + (c === category ? "bg-blue-500 text-white" : "")}
           >
             {c}
@@ -119,28 +143,28 @@ export default function RemotePosts({
         排序：
         <button
             key={"publishedAt"}
-            onClick={() => setSort("publishedAt")}
+            onClick={() => updateQuery({ sort: "publishedAt", page: null })}
           className={"border px-3 py-1 rounded cursor-pointer " + ("publishedAt" === sort ? "bg-blue-500 text-white" : "")}
           >
             时间
         </button>
         <button
             key={"goodCount"}
-            onClick={() => setSort("goodCount")}
+            onClick={() => updateQuery({ sort: "goodCount", page: null })}
           className={"border px-3 py-1 rounded cursor-pointer " + ("goodCount" === sort ? "bg-blue-500 text-white" : "")}
           >
             点赞
         </button>
         <button
             key={"viewCount"}
-            onClick={() => setSort("viewCount")}
+            onClick={() => updateQuery({ sort: "viewCount", page: null })}
           className={"border px-3 py-1 rounded cursor-pointer " + ("viewCount" === sort ? "bg-blue-500 text-white" : "")}
           >
             浏览
         </button>
         <button
             key={"order"}
-            onClick={() => setIsAsc(!isAsc)}
+            onClick={() => updateQuery({ isAsc: String(!isAsc), page: null })}
           className={"border px-3 py-1 rounded cursor-pointer "}
           >
             {isAsc ? "升序↑" : "降序↓"}
@@ -172,7 +196,7 @@ export default function RemotePosts({
           </ul>
           <div className="flex items-center gap-2 pt-2 flex-wrap">
             <button
-              onClick={() => setPage(safePage - 1)}
+              onClick={() => updateQuery({ page: String(safePage - 1) })}
               disabled={safePage <= 1}
               className="border px-3 py-1 rounded cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
@@ -181,7 +205,7 @@ export default function RemotePosts({
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
               <button
                 key={n}
-                onClick={() => setPage(n)}
+                onClick={() => updateQuery({ page: String(n) })}
                 className={
                   "border px-3 py-1 rounded cursor-pointer " +
                   (n === safePage ? "bg-blue-500 text-white border-blue-500" : "")
@@ -191,7 +215,7 @@ export default function RemotePosts({
               </button>
             ))}
             <button
-              onClick={() => setPage(safePage + 1)}
+              onClick={() => updateQuery({ page: String(safePage + 1) })}
               disabled={safePage >= totalPages}
               className="border px-3 py-1 rounded cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
@@ -201,7 +225,7 @@ export default function RemotePosts({
               共 {posts.length} 篇 · 每页
               <select
                 value={pageSize}
-                onChange={(e) => setPageSize(Number(e.target.value))}
+                onChange={(e) => updateQuery({ pageSize: e.target.value, page: null })}
                 className="border rounded px-1 py-0.5 cursor-pointer"
                 aria-label="每页显示篇数"
               >

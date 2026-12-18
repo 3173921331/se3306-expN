@@ -1,0 +1,62 @@
+[
+  {
+    "id": "1700000000001",
+    "slug": "hello",
+    "title": "我的第一篇博客",
+    "content": "从create-vite到create-next-app。",
+    "category": "技术",
+    "publishedAt": "2026-10-01",
+    "viewCount": 1,
+    "goodCount": 0
+  },
+  {
+    "id": "1700000000002",
+    "slug": "fullstack",
+    "title": "全栈是什么感觉",
+    "content": "后厨直接端菜，传菜员少跑一半路。",
+    "category": "随笔",
+    "publishedAt": "2026-10-02",
+    "viewCount": 4,
+    "goodCount": 1
+  },
+  {
+    "id": "1700000000003",
+    "slug": "rsc-notes",
+    "title": "RSC 学习笔记",
+    "content": "服务端组件省掉了多少浏览器JS。",
+    "category": "技术",
+    "publishedAt": "2026-09-28",
+    "viewCount": 0,
+    "goodCount": 0
+  },
+  {
+    "id": "1700000000004",
+    "slug": "tailwind-notes",
+    "title": "Tailwind 上手记录",
+    "content": "原子类写多了，改样式反而更快。",
+    "category": "技术",
+    "publishedAt": "2026-09-20",
+    "viewCount": 0,
+    "goodCount": 0
+  },
+  {
+    "id": "1700000000005",
+    "slug": "campus-life",
+    "title": "校园生活随笔",
+    "content": "图书馆的座位比食堂的饭难抢。",
+    "category": "生活",
+    "publishedAt": "2026-09-15",
+    "viewCount": 0,
+    "goodCount": 0
+  },
+  {
+    "id": "1700000000006",
+    "slug": "study-plan",
+    "title": "这个学期的学习计划",
+    "content": "每周留两个晚上写代码。",
+    "category": "随笔",
+    "publishedAt": "2026-09-10",
+    "viewCount": 0,
+    "goodCount": 0
+  }
+]
