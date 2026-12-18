@@ -10,3 +10,9 @@ export type Post = {
   viewCount: number;
   goodCount: number;
 };
+
+export type QueryOpts = {
+  q?: string;
+  sort?: "publishedAt" | "goodCount" | "viewCount";
+  isAsc?: boolean;
+};

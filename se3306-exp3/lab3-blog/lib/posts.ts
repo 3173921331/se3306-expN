@@ -1,5 +1,5 @@
 // lib/posts.ts　内存实现，进阶换Prisma加SQLite
-import type { Post } from "./types";
+import type { Post, QueryOpts } from "./types";
 import { cacheLife, cacheTag } from "next/cache";
  
 const globalForPosts = globalThis as unknown as { __lab3Posts?: Post[] };
