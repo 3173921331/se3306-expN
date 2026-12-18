@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "postbuild": "node scripts/prune-edgeone.mjs",
     "start": "next start",
     "lint": "eslint",
     "postinstall": "prisma generate",
@@ -12,6 +13,7 @@
     "db:seed": "node prisma/seed.mjs"
   },
   "dependencies": {
+    "@edgeone/pages-blob": "^0.0.21",
     "@prisma/client": "^6.19.3",
     "@tanstack/react-query": "^5.108.7",
     "next": "16.5.3",

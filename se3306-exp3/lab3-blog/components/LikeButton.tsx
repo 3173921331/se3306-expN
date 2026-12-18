@@ -1,10 +1,12 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { toggleGoodAction } from "@/app/actions";
 
 export default function LikeButton({ slug, initGood }: { slug: string , initGood:number}) {
   const [goodCount, setGoodCount] = useState(initGood);
   const [isLiked, setIsLiked] = useState(false);
+  const [pending, setPending] = useState(false);
+  const pendingRef = useRef(false);
 
 
   useEffect(() => {
@@ -27,25 +29,41 @@ export default function LikeButton({ slug, initGood }: { slug: string , initGood
   }
 
   async function handleClick() {
-    const nextLikeStatus = !isLiked;
-    // 乐观更新
-    if(nextLikeStatus){
-      setGoodCount(v=>v+1);
-    }else{
-      setGoodCount(v=> Math.max(0, v-1));
-    }
-    // 调用服务端
-    await toggleGoodAction(slug, nextLikeStatus);
+    // 用 ref 立即拦截同一事件循环内的连续点击，避免重复加减
+    if (pendingRef.current) return;
+    pendingRef.current = true;
 
-    // 保存浏览器本地状态
-    saveLocalLiked(slug, nextLikeStatus);
+    const nextLikeStatus = !isLiked;
+    const prevGoodCount = goodCount;
+    const prevLiked = isLiked;
+
+    setPending(true);
+    // 先把状态和 sessionStorage 一起更新，
+    // 这样即使 Server Action 触发页面重渲染，按钮状态也不会被重置成“未点赞”
+    setGoodCount(v => (nextLikeStatus ? v + 1 : Math.max(0, v - 1)));
     setIsLiked(nextLikeStatus);
+    saveLocalLiked(slug, nextLikeStatus);
+
+    try {
+      // 调用服务端
+      await toggleGoodAction(slug, nextLikeStatus);
+    } catch (error) {
+      // 服务端失败时回滚，避免界面和数据库不一致
+      setGoodCount(prevGoodCount);
+      setIsLiked(prevLiked);
+      saveLocalLiked(slug, prevLiked);
+      console.error("点赞失败", error);
+    } finally {
+      pendingRef.current = false;
+      setPending(false);
+    }
   }
   return (
     <button
       onClick={handleClick}
+      disabled={pending}
       aria-label={`给文章 ${slug} 点赞`}
-      className="border px-3 py-1 rounded cursor-pointer hover:bg-gray-100"
+      className="border px-3 py-1 rounded cursor-pointer hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
     >
       点赞 {goodCount}
     </button>

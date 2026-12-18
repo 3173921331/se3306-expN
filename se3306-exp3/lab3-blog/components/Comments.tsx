@@ -1,8 +1,11 @@
 // components/Comments.tsx　评论列表（服务端组件）+ 评论表单（客户端组件）
+import { io } from "next/cache";
 import { getComments } from "@/lib/comments";
 import CommentForm from "./CommentForm";
 
 export default async function Comments({ slug }: { slug: string }) {
+  // Blob/数据库读取放在请求时执行，避免构建预渲染时读取动态数据
+  await io();
   const comments = await getComments(slug);
 
   return (
