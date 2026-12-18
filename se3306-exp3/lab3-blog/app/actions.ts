@@ -1,6 +1,6 @@
 // app/actions.ts
 "use server";
-import { addPost, updatePost, deletePost } from "@/lib/posts";
+import { addPost, updatePost, deletePost,incGoodCount, incViewCount } from "@/lib/posts";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
  
@@ -37,4 +37,16 @@ export async function removePost(formData: FormData) {
   revalidatePath("/");
   updateTag("posts");
   redirect("/");   // 删除后自动回首页
+}
+
+// 浏览计数动作
+export async function addViewAction(slug:string) {
+  await incViewCount(slug);
+  updateTag("posts");
+}
+
+// 点赞计数动作
+export async function toggleGoodAction(slug:string, isLike:boolean) {
+  await incGoodCount(slug, isLike);
+  updateTag("posts");
 }

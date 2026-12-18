@@ -43,13 +43,16 @@ export default function RemotePosts({
       ) : (
         <ul className="space-y-2">
           {posts.map((p: Post) => (
-            <li key={p.id} className="flex items-center justify-between border-b pb-1">
-              <Link href={`/posts/${p.slug}`} className="text-blue-600 hover:underline">
+                <li key={p.id} className="flex items-center justify-between border-b pb-1">
+                <Link href={`/posts/${p.slug}`} className="text-blue-600 hover:underline">
                 {p.title}
-              </Link>
-              <Link href={`/posts/${p.slug}/edit`} className="text-sm text-gray-500 hover:underline">
-                编辑
-              </Link>
+                </Link>
+                <span className="text-sm text-gray-500">{p.publishedAt} · 浏览{p.viewCount} · 点赞{p.goodCount} · 
+                    <Link href={`/posts/${p.slug}/edit`} className="text-sm text-gray-500 hover:underline">
+                    编辑
+                    </Link>
+                </span>
+              
             </li>
           ))}
         </ul>

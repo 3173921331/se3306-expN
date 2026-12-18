@@ -6,4 +6,7 @@ export type Post = {
   content: string;
   category: string;
   publishedAt: string;
+
+  viewCount: number;
+  goodCount: number;
 };
