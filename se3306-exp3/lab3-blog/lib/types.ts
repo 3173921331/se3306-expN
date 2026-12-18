@@ -16,3 +16,11 @@ export type QueryOpts = {
   sort?: "publishedAt" | "goodCount" | "viewCount";
   isAsc?: boolean;
 };
+
+export type Comment = {
+  id: string;
+  postSlug: string;
+  author: string;
+  content: string;
+  createdAt: string;
+};

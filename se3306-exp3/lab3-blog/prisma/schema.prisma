@@ -1,0 +1,30 @@
+// Prisma schema：SQLite 数据库，文件位于 prisma/dev.db
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Post {
+  id          String @id
+  slug        String @unique
+  title       String
+  content     String
+  category    String
+  publishedAt String
+  viewCount   Int    @default(0)
+  goodCount   Int    @default(0)
+}
+
+model Comment {
+  id        String @id
+  postSlug  String
+  author    String
+  content   String
+  createdAt String
+
+  @@index([postSlug])
+}

@@ -13,6 +13,9 @@
 # testing
 /coverage
 
+# local file database (task 10)
+/data/
+
 # next.js
 /.next/
 /out/

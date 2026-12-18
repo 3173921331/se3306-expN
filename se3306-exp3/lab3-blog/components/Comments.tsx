@@ -1,5 +1,31 @@
-// components/Comments.tsx　任务7.3 先用占位慢组件，任务十换成真实评论
-export default async function Comments() {
-  await new Promise(resolve => setTimeout(resolve, 1200));
-  return <p className="text-sm text-gray-500">评论功能任务十实现，这里先演示慢组件。</p>;
+// components/Comments.tsx　评论列表（服务端组件）+ 评论表单（客户端组件）
+import { getComments } from "@/lib/comments";
+import CommentForm from "./CommentForm";
+
+export default async function Comments({ slug }: { slug: string }) {
+  const comments = await getComments(slug);
+
+  return (
+    <section className="space-y-3 border-t pt-4">
+      <h2 className="text-lg font-semibold">评论（{comments.length}）</h2>
+      {comments.length === 0 ? (
+        <p className="text-sm text-gray-500">还没有评论，来抢沙发吧。</p>
+      ) : (
+        <ul className="space-y-2">
+          {comments.map((c) => (
+            <li key={c.id} className="border-b pb-2">
+              <p className="text-sm font-medium">
+                {c.author}
+                <span className="ml-2 text-xs text-gray-400">
+                  {new Date(c.createdAt).toLocaleString("zh-CN")}
+                </span>
+              </p>
+              <p className="whitespace-pre-wrap">{c.content}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+      <CommentForm slug={slug} />
+    </section>
+  );
 }

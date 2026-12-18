@@ -45,7 +45,7 @@ export default async function PostPage({
         </form>
         <a href={`/posts/${post.slug}/edit`}>编辑本文</a>
         <Suspense fallback={<p>评论加载中…</p>}>
-            <Comments />
+            <Comments slug={post.slug} />
         </Suspense>
     </article>
   );
